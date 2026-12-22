@@ -11,6 +11,12 @@ A small Android app that tells you how long it has been since a date. Birthdays,
 
 Everything is stored on the phone with Room.
 
+## Screenshots
+
+<img src="docs/screenshots/dashboard-empty.jpg" alt="Dashboard empty state: No occasions yet, tap + to add your first one" width="270">
+
+Dashboard on first launch, before any occasion is added.
+
 ## Stack
 
 Kotlin, Jetpack Compose, Material 3, Room, Koin, Navigation Compose, kotlinx-datetime. MVVM, with separate data, domain and presentation packages.
