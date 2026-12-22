@@ -40,32 +40,32 @@ fun StatisticsCard(
             )
             TotalTimeRow(
                 label = "Total Years: ",
-                value = ageStats.years,
+                value = ageStats.years.toLong(),
                 modifier = Modifier.padding(8.dp)
             )
             TotalTimeRow(
                 label = "Total Months: ",
-                value = ageStats.months,
+                value = ageStats.months.toLong(),
                 modifier = Modifier.padding(8.dp)
             )
             TotalTimeRow(
                 label = "Total Weeks: ",
-                value = ageStats.weeks,
+                value = ageStats.weeks.toLong(),
                 modifier = Modifier.padding(8.dp)
             )
             TotalTimeRow(
                 label = "Total Days: ",
-                value = ageStats.days,
+                value = ageStats.days.toLong(),
                 modifier = Modifier.padding(8.dp)
             )
             TotalTimeRow(
                 label = "Total Hours: ",
-                value = ageStats.hours,
+                value = ageStats.hours.toLong(),
                 modifier = Modifier.padding(8.dp)
             )
             TotalTimeRow(
                 label = "Total Minutes: ",
-                value = ageStats.minutes,
+                value = ageStats.minutes.toLong(),
                 modifier = Modifier.padding(8.dp)
             )
             TotalTimeRow(
@@ -81,7 +81,7 @@ fun StatisticsCard(
 private fun TotalTimeRow(
     modifier: Modifier = Modifier,
     label: String,
-    value: Int
+    value: Long
 ) {
 
     Row(modifier = modifier) {

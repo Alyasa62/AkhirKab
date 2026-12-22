@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
+import kotlinx.datetime.DateTimePeriod
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
@@ -149,31 +150,41 @@ class CalculatorViewModel(
             return
         }
 
-        val fromInstant = Instant.fromEpochMilliseconds(fromMillis)
-        val toInstant = Instant.fromEpochMilliseconds(toMillis)
-
-        val period = fromInstant.periodUntil(toInstant, timeZone = timeZone)
-        val diffInMonths = fromInstant.until(toInstant, DateTimeUnit.MONTH, timeZone)
-        val diffInWeeks = fromInstant.until(toInstant, DateTimeUnit.WEEK, timeZone)
-        val diffInDays = fromInstant.until(toInstant, DateTimeUnit.DAY, timeZone)
-        val diffInHours = fromInstant.until(toInstant, DateTimeUnit.HOUR, timeZone)
-        val diffInMinutes = fromInstant.until(toInstant, DateTimeUnit.MINUTE, timeZone)
-        val diffInSeconds = fromInstant.until(toInstant, DateTimeUnit.SECOND, timeZone)
-
+        val (period, ageStats) = calculateAgeStats(fromMillis, toMillis, timeZone)
 
         _uiState.update {
             it.copy(
                 period = period,
-                ageStats = AgeStats(
-                    years = period.years,
-                    months = diffInMonths.toInt(),
-                    weeks = diffInWeeks.toInt(),
-                    days =  diffInDays.toInt(),
-                    hours = diffInHours.toInt(),
-                    minutes = diffInMinutes.toInt(),
-                    seconds = diffInSeconds.toInt()
-                )
+                ageStats = ageStats
             )
         }
     }
+}
+
+fun calculateAgeStats(
+    fromMillis: Long,
+    toMillis: Long,
+    timeZone: TimeZone
+): Pair<DateTimePeriod, AgeStats> {
+    val fromInstant = Instant.fromEpochMilliseconds(fromMillis)
+    val toInstant = Instant.fromEpochMilliseconds(toMillis)
+
+    val period = fromInstant.periodUntil(toInstant, timeZone = timeZone)
+    val diffInMonths = fromInstant.until(toInstant, DateTimeUnit.MONTH, timeZone)
+    val diffInWeeks = fromInstant.until(toInstant, DateTimeUnit.WEEK, timeZone)
+    val diffInDays = fromInstant.until(toInstant, DateTimeUnit.DAY, timeZone)
+    val diffInHours = fromInstant.until(toInstant, DateTimeUnit.HOUR, timeZone)
+    val diffInMinutes = fromInstant.until(toInstant, DateTimeUnit.MINUTE, timeZone)
+    val diffInSeconds = fromInstant.until(toInstant, DateTimeUnit.SECOND, timeZone)
+
+    val ageStats = AgeStats(
+        years = period.years,
+        months = diffInMonths.toInt(),
+        weeks = diffInWeeks.toInt(),
+        days = diffInDays.toInt(),
+        hours = diffInHours.toInt(),
+        minutes = diffInMinutes.toInt(),
+        seconds = diffInSeconds
+    )
+    return period to ageStats
 }
