@@ -29,5 +29,5 @@ data class AgeStats(
     val days: Int = 0,
     val hours: Int = 0,
     val minutes: Int = 0,
-    val seconds: Int = 0,
+    val seconds: Long = 0L,
 )
