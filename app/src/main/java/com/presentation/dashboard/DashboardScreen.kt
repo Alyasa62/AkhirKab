@@ -77,6 +77,14 @@ fun DashboardScreen(
                 )
             }
         ) { paddingValues ->
+            if (state.isEmpty) {
+                EmptyOccasions(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                )
+                return@Scaffold
+            }
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 400.dp),
                 modifier = Modifier
@@ -130,6 +138,28 @@ private fun DashboardTopBar(
     )
 }
 
+
+@Composable
+private fun EmptyOccasions(
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.padding(MaterialTheme.spacing.medium),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "No occasions yet",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.size(MaterialTheme.spacing.small))
+        Text(
+            text = "Tap + to add your first one.",
+            style = MaterialTheme.typography.bodyLarge
+        )
+    }
+}
 
 @Composable
 private fun OccasionCard(
@@ -231,3 +261,14 @@ private fun PreviewDashboardScreen() {
 }
 
 
+
+@Preview(showBackground = true)
+@Composable
+private fun PreviewDashboardScreenEmpty() {
+    DashboardScreen(
+        state = DashboardUiState(isEmpty = true),
+        modifier = Modifier.fillMaxSize(),
+        navigateToCalculatorScreen = {},
+        onAction = {}
+    )
+}

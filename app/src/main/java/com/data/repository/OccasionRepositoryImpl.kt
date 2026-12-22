@@ -22,21 +22,8 @@ class OccasionRepositoryImpl(
     }
 
     override fun getAllOccasions(): Flow<List<Occasion>> {
-
         return occasionDao.getAllOccasions().map { occasionEntities ->
-            if (occasionEntities.isNotEmpty()) {
-            occasionEntities.map { it.toDomainModel() } }
-            else {
-                val default = Occasion(
-                    id = null,
-                    title = "Default Occasion",
-                    dateMillis = 0L,
-                    emoji = "🎉",
-                    endDateMillis = null,
-                )
-                occasionDao.upsertOccasion(default.toEntity())
-                listOf(default)
-            }
+            occasionEntities.map { it.toDomainModel() }
         }
     }
 
