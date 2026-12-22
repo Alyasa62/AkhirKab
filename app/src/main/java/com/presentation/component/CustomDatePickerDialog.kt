@@ -42,7 +42,7 @@ fun CustomDatePickerDialog(
             dismissButton = {
                 TextButton(
                     modifier = modifier,
-                    onClick = { onDismissRequest}
+                    onClick = { onDismissRequest() }
                 ) {
                     Text(text = "Cancel")
                 }
