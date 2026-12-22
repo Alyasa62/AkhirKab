@@ -26,7 +26,8 @@ class DashboardViewModel(
     ) {
         state, occasions ->
         state.copy(
-            occasions = occasions
+            occasions = occasions,
+            isEmpty = occasions.isEmpty()
         )
 
     } .stateIn(
