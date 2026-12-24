@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
 
 class DashboardViewModel(
     private val repository: OccasionRepository
@@ -33,7 +35,11 @@ class DashboardViewModel(
         _uiState,
         occasionsResult
     ) { state, result ->
-        state.withOccasionsResult(result)
+        state.withOccasionsResult(
+            result = result,
+            now = Clock.System.now(),
+            timeZone = TimeZone.currentSystemDefault()
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000L),

@@ -52,8 +52,6 @@ import com.presentation.component.StylizedAgeText
 import com.presentation.theme.AkhirKabTheme
 import com.presentation.theme.ThemeToggleButton
 import com.presentation.theme.spacing
-import com.presentation.util.periodUntil
-import com.presentation.util.toFormattedDateString
 
 @Composable
 fun DashboardScreen(
@@ -128,14 +126,14 @@ fun DashboardScreen(
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
             ) {
-                items(state.occasions) { occasion ->
+                items(state.cards) { card ->
                     OccasionCard(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(8.dp),
-                        occasion = occasion,
-                        onCalendarIconClick = { onAction(DashboardAction.ShowDatePicker(occasion)) },
-                        onClick = { navigateToCalculatorScreen(occasion.id) }
+                        card = card,
+                        onCalendarIconClick = { onAction(DashboardAction.ShowDatePicker(card.occasion)) },
+                        onClick = { navigateToCalculatorScreen(card.occasion.id) }
                     )
                 }
             }
@@ -176,11 +174,11 @@ private fun DashboardTopBar(
 @Composable
 private fun OccasionCard(
     modifier: Modifier = Modifier,
-    occasion: Occasion,
+    card: OccasionCardUi,
     onCalendarIconClick: () -> Unit,
     onClick: () -> Unit
 ) {
-    val dateMillis = occasion.dateMillis
+    val occasion = card.occasion
     Card(
         modifier = modifier.clickable { onClick() },
     ) {
@@ -206,7 +204,7 @@ private fun OccasionCard(
                 )
 
                 Text(
-                    text = dateMillis?.toFormattedDateString() ?: "No Date",
+                    text = card.dateText ?: "No Date",
                 )
             }
             Spacer(modifier = Modifier.weight(1f))
@@ -224,9 +222,9 @@ private fun OccasionCard(
                 .padding(horizontal = 8.dp, vertical = 8.dp)
                 .align(Alignment.CenterHorizontally),
 
-            years = dateMillis?.periodUntil()?.years ?: 0,
-            months = dateMillis?.periodUntil()?.months ?: 0,
-            days = dateMillis?.periodUntil()?.days ?: 0,
+            years = card.years,
+            months = card.months,
+            days = card.days,
 
             )
         FilledIconButton(
@@ -254,18 +252,24 @@ private fun OccasionCard(
 @Preview(showBackground = true)
 @Composable
 private fun PreviewDashboardScreen() {
-    val dummyOccasion = List(20) {
-        Occasion(
-            id = 1,
-            title = "Occasion $it",
-            emoji = "🎉",
-            dateMillis = 0L,
-            endDateMillis = 0L,
+    val dummyCards = List(20) {
+        OccasionCardUi(
+            occasion = Occasion(
+                id = 1,
+                title = "Occasion $it",
+                emoji = "🎉",
+                dateMillis = 0L,
+                endDateMillis = 0L,
+            ),
+            dateText = "Jan 1, 1970",
+            years = 55,
+            months = 0,
+            days = 0
         )
     }
 
     DashboardScreen(
-        state = DashboardUiState(occasions = dummyOccasion),
+        state = DashboardUiState(cards = dummyCards),
         modifier = Modifier.fillMaxSize(),
         navigateToCalculatorScreen = {},
         onAction = {}

@@ -276,13 +276,13 @@ private fun HeaderSection (
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
         DateSection(
             title = "Start Date",
-            date = "${state.fromDateMillis?.let { it -> java.text.SimpleDateFormat("dd MMMM yyyy").format(it) } ?: "Select Date"} ",
+            date = "${state.fromDateText ?: "Select Date"} ",
             onDateIconClick = { onAction(CalculatorAction.ShowDatePicker(DateField.FROM)) }
         )
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
         DateSection(
             title = "End Date",
-            date = "${state.toDateMillis?.let { it -> java.text.SimpleDateFormat("dd MMMM yyyy").format(it) } ?: "Select Date"}",
+            date = state.toDateText ?: "Select Date",
             onDateIconClick = { onAction(CalculatorAction.ShowDatePicker(DateField.TO)) }
         )
     }

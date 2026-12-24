@@ -1,6 +1,11 @@
 package com.presentation.calculator
 
 import com.domain.model.Occasion
+import com.domain.time.DateCalculator
+import com.presentation.util.toFullDateString
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -58,5 +63,35 @@ class CalculatorUiStateTest {
     fun nonBlankTitleIsAccepted() {
         assertNull(validateTitle("Birthday"))
         assertNull(validateTitle("  Birthday  "))
+    }
+
+    @Test
+    fun ageStatsKeepSecondsAsLongOver68Years() {
+        val utc = TimeZone.UTC
+        val from = LocalDate(1950, 1, 1).atStartOfDayIn(utc).toEpochMilliseconds()
+        val to = LocalDate(2025, 1, 1).atStartOfDayIn(utc).toEpochMilliseconds()
+
+        val stats = DateCalculator.difference(from, to, utc).toAgeStats()
+
+        assertEquals(75, stats.years)
+        assertEquals(900, stats.months)
+        assertEquals(27_394, stats.days)
+        assertEquals(2_366_841_600L, stats.seconds)
+    }
+
+    @Test
+    fun dateTextsFollowDateMillis() {
+        val state = CalcularUiState(fromDateMillis = 1_000L, toDateMillis = null).withDateTexts()
+
+        assertEquals(1_000L.toFullDateString(), state.fromDateText)
+        assertNull(state.toDateText)
+    }
+
+    @Test
+    fun loadedOccasionGetsDateTexts() {
+        val state = loading.withLoadResult(Result.success(job)).withDateTexts()
+
+        assertEquals(1_000L.toFullDateString(), state.fromDateText)
+        assertEquals(2_000L.toFullDateString(), state.toDateText)
     }
 }
