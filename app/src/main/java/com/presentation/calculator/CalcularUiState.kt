@@ -1,6 +1,8 @@
 package com.presentation.calculator
 
 import com.domain.model.Occasion
+import com.domain.time.DateDifference
+import com.presentation.util.toFullDateString
 import kotlinx.datetime.DateTimePeriod
 
 data class CalcularUiState(
@@ -11,6 +13,8 @@ data class CalcularUiState(
     val isDatePickerDialogOpen: Boolean = false,
     val fromDateMillis: Long? = null,
     val toDateMillis: Long? = null,
+    val fromDateText: String? = null,
+    val toDateText: String? = null,
     val activeDateField: DateField = DateField.FROM,
     val period: DateTimePeriod = DateTimePeriod(),
     val ageStats: AgeStats = AgeStats(),
@@ -64,4 +68,19 @@ data class AgeStats(
     val hours: Int = 0,
     val minutes: Int = 0,
     val seconds: Long = 0L,
+)
+
+internal fun DateDifference.toAgeStats(): AgeStats = AgeStats(
+    years = period.years,
+    months = totalMonths,
+    weeks = totalWeeks,
+    days = totalDays,
+    hours = totalHours,
+    minutes = totalMinutes,
+    seconds = totalSeconds
+)
+
+internal fun CalcularUiState.withDateTexts(): CalcularUiState = copy(
+    fromDateText = fromDateMillis?.toFullDateString(),
+    toDateText = toDateMillis?.toFullDateString()
 )

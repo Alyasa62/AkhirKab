@@ -10,6 +10,7 @@ import com.data.local.OccasionDatabase
 import com.data.local.OccasionEntity
 import com.domain.model.Occasion
 import com.domain.repository.OccasionRepository
+import com.domain.time.DateCalculator
 import com.presentation.navigation.Route
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -19,13 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
-import kotlinx.datetime.DateTimePeriod
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.periodUntil
-import kotlinx.datetime.until
 
 class CalculatorViewModel(
     savedStateHandle: SavedStateHandle,
@@ -84,7 +79,7 @@ class CalculatorViewModel(
                     when (currentState.activeDateField) {
                         DateField.FROM -> currentState.copy(fromDateMillis = action.millis, isDatePickerDialogOpen = false)
                         DateField.TO -> currentState.copy(toDateMillis = action.millis, isDatePickerDialogOpen = false)
-                    }
+                    }.withDateTexts()
                 }
                 calculateStats()
             }
@@ -136,7 +131,7 @@ class CalculatorViewModel(
             } catch (e: Exception) {
                 Result.failure(e)
             }
-            _uiState.update { it.withLoadResult(result) }
+            _uiState.update { it.withLoadResult(result).withDateTexts() }
             calculateStats()
         }
     }
@@ -167,41 +162,13 @@ class CalculatorViewModel(
             return
         }
 
-        val (period, ageStats) = calculateAgeStats(fromMillis, toMillis, timeZone)
+        val difference = DateCalculator.difference(fromMillis, toMillis, timeZone)
 
         _uiState.update {
             it.copy(
-                period = period,
-                ageStats = ageStats
+                period = difference.period,
+                ageStats = difference.toAgeStats()
             )
         }
     }
-}
-
-fun calculateAgeStats(
-    fromMillis: Long,
-    toMillis: Long,
-    timeZone: TimeZone
-): Pair<DateTimePeriod, AgeStats> {
-    val fromInstant = Instant.fromEpochMilliseconds(fromMillis)
-    val toInstant = Instant.fromEpochMilliseconds(toMillis)
-
-    val period = fromInstant.periodUntil(toInstant, timeZone = timeZone)
-    val diffInMonths = fromInstant.until(toInstant, DateTimeUnit.MONTH, timeZone)
-    val diffInWeeks = fromInstant.until(toInstant, DateTimeUnit.WEEK, timeZone)
-    val diffInDays = fromInstant.until(toInstant, DateTimeUnit.DAY, timeZone)
-    val diffInHours = fromInstant.until(toInstant, DateTimeUnit.HOUR, timeZone)
-    val diffInMinutes = fromInstant.until(toInstant, DateTimeUnit.MINUTE, timeZone)
-    val diffInSeconds = fromInstant.until(toInstant, DateTimeUnit.SECOND, timeZone)
-
-    val ageStats = AgeStats(
-        years = period.years,
-        months = diffInMonths.toInt(),
-        weeks = diffInWeeks.toInt(),
-        days = diffInDays.toInt(),
-        hours = diffInHours.toInt(),
-        minutes = diffInMinutes.toInt(),
-        seconds = diffInSeconds
-    )
-    return period to ageStats
 }

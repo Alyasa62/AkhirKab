@@ -27,6 +27,9 @@ fun Long?.toFormattedDateString(): String {
     return formatter.format(date)
 }
 
+fun Long.toFullDateString(): String =
+    java.text.SimpleDateFormat("dd MMMM yyyy").format(this)
+
  fun Long?.periodUntil(): DateTimePeriod {
      val timeZone = TimeZone.currentSystemDefault()
      val fromInstant = Instant.fromEpochMilliseconds(this ?: System.currentTimeMillis())
