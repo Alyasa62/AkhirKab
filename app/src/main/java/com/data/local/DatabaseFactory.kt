@@ -11,7 +11,6 @@ import androidx.room.Room
             OccasionDatabase::class.java,
             "occasion_database"
         )
-        .fallbackToDestructiveMigration()
         .build()
     }
 }

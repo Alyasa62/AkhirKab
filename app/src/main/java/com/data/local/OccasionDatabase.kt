@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase
 @Database(
     entities = [OccasionEntity::class],
     version = 3,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class OccasionDatabase: RoomDatabase() {
 
