@@ -1,5 +1,6 @@
 package com.presentation.calculator
 
+import com.domain.model.Occasion
 import kotlinx.datetime.DateTimePeriod
 
 data class CalcularUiState(
@@ -14,8 +15,41 @@ data class CalcularUiState(
     val period: DateTimePeriod = DateTimePeriod(),
     val ageStats: AgeStats = AgeStats(),
     val occasionId: Int? = null,
+    val isLoading: Boolean = false,
+    val loadError: String? = null,
+    val titleError: String? = null,
 
 )
+
+internal const val TITLE_REQUIRED = "Please enter a title."
+
+internal fun validateTitle(title: String): String? =
+    if (title.isBlank()) TITLE_REQUIRED else null
+
+internal const val OCCASION_NOT_FOUND = "This occasion no longer exists."
+internal const val LOAD_OCCASION_ERROR = "Couldn't load this occasion."
+
+internal fun CalcularUiState.withLoadResult(result: Result<Occasion?>): CalcularUiState =
+    result.fold(
+        onSuccess = { occasion ->
+            if (occasion == null) {
+                copy(isLoading = false, loadError = OCCASION_NOT_FOUND)
+            } else {
+                copy(
+                    isLoading = false,
+                    loadError = null,
+                    title = occasion.title,
+                    emoji = occasion.emoji,
+                    fromDateMillis = occasion.dateMillis,
+                    toDateMillis = occasion.endDateMillis,
+                    occasionId = occasion.id
+                )
+            }
+        },
+        onFailure = {
+            copy(isLoading = false, loadError = LOAD_OCCASION_ERROR)
+        }
+    )
 
 enum class DateField {
     FROM,

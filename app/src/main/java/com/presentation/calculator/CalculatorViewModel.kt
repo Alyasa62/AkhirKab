@@ -11,6 +11,7 @@ import com.data.local.OccasionEntity
 import com.domain.model.Occasion
 import com.domain.repository.OccasionRepository
 import com.presentation.navigation.Route
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,7 +34,7 @@ class CalculatorViewModel(
 
 
     val occasionId = savedStateHandle.toRoute<Route.CalculatorScreen>().id
-    private val _uiState = MutableStateFlow(CalcularUiState())
+    private val _uiState = MutableStateFlow(CalcularUiState(isLoading = occasionId != null))
     val uiState: StateFlow<CalcularUiState> = _uiState.asStateFlow()
 
     private val _event = Channel<CalculatorEvent>()
@@ -88,7 +89,7 @@ class CalculatorViewModel(
                 calculateStats()
             }
             is CalculatorAction.SetTitle -> {
-                _uiState.update { it.copy(title = action.title) }
+                _uiState.update { it.copy(title = action.title, titleError = null) }
 
             }
             CalculatorAction.SaveOccasion -> {
@@ -98,6 +99,11 @@ class CalculatorViewModel(
     }
 
     private fun saveOccasion() {
+        val titleError = validateTitle(_uiState.value.title)
+        if (titleError != null) {
+            _uiState.update { it.copy(titleError = titleError) }
+            return
+        }
         viewModelScope.launch {
             val occasion = Occasion(
                 id = occasionId,
@@ -106,7 +112,14 @@ class CalculatorViewModel(
                 endDateMillis = _uiState.value.toDateMillis,
                 emoji = _uiState.value.emoji
             )
-            repository.upsertOccasion(occasion)
+            try {
+                repository.upsertOccasion(occasion)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _event.send(CalculatorEvent.ShowToast(SAVE_ERROR))
+                return@launch
+            }
             _event.send(CalculatorEvent.ShowToast("Saved successfully!"))
             _event.send(CalculatorEvent.NavigateToDashboardScreen)
 
@@ -116,17 +129,14 @@ class CalculatorViewModel(
     private fun getOccasion() {
         viewModelScope.launch {
             if (occasionId == null) return@launch
-            repository.getOccasionById( occasionId)?.let {
-                _uiState.update { currentState ->
-                    currentState.copy(
-                        title = it.title,
-                        emoji = it.emoji,
-                        fromDateMillis = it.dateMillis,
-                        toDateMillis = it.endDateMillis,
-                        occasionId = it.id
-                    )
-                }
+            val result = try {
+                Result.success(repository.getOccasionById(occasionId))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
             }
+            _uiState.update { it.withLoadResult(result) }
             calculateStats()
         }
     }
@@ -136,7 +146,14 @@ class CalculatorViewModel(
     private fun deleteOccasion() {
         viewModelScope.launch {
             if (occasionId == null) return@launch
-            repository.deleteOccasion(occasionId)
+            try {
+                repository.deleteOccasion(occasionId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _event.send(CalculatorEvent.ShowToast(DELETE_ERROR))
+                return@launch
+            }
             _event.send(CalculatorEvent.ShowToast("Deleted successfully!"))
             _event.send(CalculatorEvent.NavigateToDashboardScreen)
         }

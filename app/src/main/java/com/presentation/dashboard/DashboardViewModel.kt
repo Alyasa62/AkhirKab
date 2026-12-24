@@ -9,8 +9,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DashboardViewModel(
@@ -20,20 +24,20 @@ class DashboardViewModel(
 
 
     private val _uiState = MutableStateFlow(DashboardUiState())
+
+    private val occasionsResult = repository.getAllOccasions()
+        .map { Result.success(it) }
+        .catch { emit(Result.failure(it)) }
+
     val uiState = combine(
         _uiState,
-        repository.getAllOccasions()
-    ) {
-        state, occasions ->
-        state.copy(
-            occasions = occasions,
-            isEmpty = occasions.isEmpty()
-        )
-
-    } .stateIn(
+        occasionsResult
+    ) { state, result ->
+        state.withOccasionsResult(result)
+    }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000L),
-        initialValue = DashboardUiState()
+        initialValue = DashboardUiState(isLoading = true)
     )
 
     fun onAction(
@@ -59,6 +63,9 @@ class DashboardViewModel(
             is DashboardAction.DateSelected -> {
                 updateOccasions(action.date)
             }
+            DashboardAction.UserMessageShown -> {
+                _uiState.update { it.copy(userMessage = null) }
+            }
         }
 
     }
@@ -66,8 +73,14 @@ class DashboardViewModel(
     private fun updateOccasions(dateMillis: Long?) {
         viewModelScope.launch {
             uiState.value.selectedOccasion?.let {
-              val updatedOccasion =  it.copy(dateMillis = dateMillis)
-                repository.upsertOccasion(updatedOccasion)
+                val updatedOccasion = it.copy(dateMillis = dateMillis)
+                try {
+                    repository.upsertOccasion(updatedOccasion)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    _uiState.update { state -> state.copy(userMessage = UPDATE_DATE_ERROR) }
+                }
             }
 
         }
