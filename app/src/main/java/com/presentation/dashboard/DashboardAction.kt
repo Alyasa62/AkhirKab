@@ -7,4 +7,5 @@ sealed interface DashboardAction {
     data object DismissDatePicker : DashboardAction
     object NavigateBack : DashboardAction
     data class DateSelected(val date: Long?) : DashboardAction
+    data object UserMessageShown : DashboardAction
 }

@@ -3,6 +3,7 @@ package com.presentation.dashboard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -28,9 +30,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,6 +63,14 @@ fun DashboardScreen(
 ) {
     val systemDarkTheme = isSystemInDarkTheme()
     var isDarkTheme by remember { mutableStateOf(systemDarkTheme) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.userMessage) {
+        state.userMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            onAction(DashboardAction.UserMessageShown)
+        }
+    }
 
     AkhirKabTheme(darkTheme = isDarkTheme) {
         CustomDatePickerDialog(
@@ -75,15 +88,35 @@ fun DashboardScreen(
                     isDarkTheme = isDarkTheme,
                     onThemeChange = { isDarkTheme = it }
                 )
-            }
+            },
+            snackbarHost = { SnackbarHost(snackbarHostState) }
         ) { paddingValues ->
-            if (state.isEmpty) {
-                EmptyOccasions(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                )
-                return@Scaffold
+            val contentModifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+            when {
+                state.isLoading -> {
+                    Box(modifier = contentModifier, contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                    return@Scaffold
+                }
+                state.loadError != null -> {
+                    CenteredMessage(
+                        modifier = contentModifier,
+                        title = "Something went wrong",
+                        body = state.loadError
+                    )
+                    return@Scaffold
+                }
+                state.isEmpty -> {
+                    CenteredMessage(
+                        modifier = contentModifier,
+                        title = "No occasions yet",
+                        body = "Tap + to add your first one."
+                    )
+                    return@Scaffold
+                }
             }
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 400.dp),
@@ -140,7 +173,9 @@ private fun DashboardTopBar(
 
 
 @Composable
-private fun EmptyOccasions(
+private fun CenteredMessage(
+    title: String,
+    body: String,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -149,13 +184,13 @@ private fun EmptyOccasions(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "No occasions yet",
+            text = title,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
         Spacer(modifier = Modifier.size(MaterialTheme.spacing.small))
         Text(
-            text = "Tap + to add your first one.",
+            text = body,
             style = MaterialTheme.typography.bodyLarge
         )
     }
