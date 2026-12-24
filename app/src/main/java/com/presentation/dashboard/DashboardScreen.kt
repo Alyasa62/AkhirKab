@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.domain.model.Occasion
+import com.presentation.component.CenteredMessage
 import com.presentation.component.CustomDatePickerDialog
 import com.presentation.component.StylizedAgeText
 import com.presentation.theme.AkhirKabTheme
@@ -171,30 +172,6 @@ private fun DashboardTopBar(
     )
 }
 
-
-@Composable
-private fun CenteredMessage(
-    title: String,
-    body: String,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier.padding(MaterialTheme.spacing.medium),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.size(MaterialTheme.spacing.small))
-        Text(
-            text = body,
-            style = MaterialTheme.typography.bodyLarge
-        )
-    }
-}
 
 @Composable
 private fun OccasionCard(

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.input.KeyboardType.Companion.Text
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
+import com.presentation.component.CenteredMessage
 import com.presentation.component.CustomDatePickerDialog
 import com.presentation.component.EmojiPickerDialog
 import com.presentation.component.StatisticsCard
@@ -118,10 +120,25 @@ fun CalculatorScreen(
 
         CalculatorTopBar(
             isDeleteIconVisible = state.occasionId != null,
+            isSaveIconVisible = !state.isLoading && state.loadError == null,
             onBackClick = { navigateUp() },
             onDeleteClick = { onAction(CalculatorAction.DeleteOccasion) },
             onSaveClick = {  onAction(CalculatorAction.SaveOccasion) }
         )
+        if (state.isLoading) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            return@Column
+        }
+        if (state.loadError != null) {
+            CenteredMessage(
+                modifier = Modifier.fillMaxSize(),
+                title = "Something went wrong",
+                body = state.loadError
+            )
+            return@Column
+        }
         FlowRow(
             modifier = Modifier
                 .fillMaxSize()
@@ -154,6 +171,7 @@ fun CalculatorScreen(
 private fun CalculatorTopBar(
     modifier: Modifier = Modifier,
     isDeleteIconVisible: Boolean,
+    isSaveIconVisible: Boolean,
     onBackClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onSaveClick: () -> Unit
@@ -186,14 +204,16 @@ private fun CalculatorTopBar(
                 }
             }
 
-            IconButton(
-                onClick = onSaveClick
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_menu_save) ,
-                    contentDescription = "Safe"
-                )
+            if (isSaveIconVisible) {
+                IconButton(
+                    onClick = onSaveClick
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_menu_save) ,
+                        contentDescription = "Safe"
+                    )
 
+                }
             }
 
         },

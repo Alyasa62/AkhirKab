@@ -11,6 +11,7 @@ import com.data.local.OccasionEntity
 import com.domain.model.Occasion
 import com.domain.repository.OccasionRepository
 import com.presentation.navigation.Route
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,7 +34,7 @@ class CalculatorViewModel(
 
 
     val occasionId = savedStateHandle.toRoute<Route.CalculatorScreen>().id
-    private val _uiState = MutableStateFlow(CalcularUiState())
+    private val _uiState = MutableStateFlow(CalcularUiState(isLoading = occasionId != null))
     val uiState: StateFlow<CalcularUiState> = _uiState.asStateFlow()
 
     private val _event = Channel<CalculatorEvent>()
@@ -116,17 +117,14 @@ class CalculatorViewModel(
     private fun getOccasion() {
         viewModelScope.launch {
             if (occasionId == null) return@launch
-            repository.getOccasionById( occasionId)?.let {
-                _uiState.update { currentState ->
-                    currentState.copy(
-                        title = it.title,
-                        emoji = it.emoji,
-                        fromDateMillis = it.dateMillis,
-                        toDateMillis = it.endDateMillis,
-                        occasionId = it.id
-                    )
-                }
+            val result = try {
+                Result.success(repository.getOccasionById(occasionId))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
             }
+            _uiState.update { it.withLoadResult(result) }
             calculateStats()
         }
     }
