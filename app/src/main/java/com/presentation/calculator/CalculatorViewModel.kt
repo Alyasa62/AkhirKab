@@ -89,7 +89,7 @@ class CalculatorViewModel(
                 calculateStats()
             }
             is CalculatorAction.SetTitle -> {
-                _uiState.update { it.copy(title = action.title) }
+                _uiState.update { it.copy(title = action.title, titleError = null) }
 
             }
             CalculatorAction.SaveOccasion -> {
@@ -99,6 +99,11 @@ class CalculatorViewModel(
     }
 
     private fun saveOccasion() {
+        val titleError = validateTitle(_uiState.value.title)
+        if (titleError != null) {
+            _uiState.update { it.copy(titleError = titleError) }
+            return
+        }
         viewModelScope.launch {
             val occasion = Occasion(
                 id = occasionId,

@@ -17,8 +17,14 @@ data class CalcularUiState(
     val occasionId: Int? = null,
     val isLoading: Boolean = false,
     val loadError: String? = null,
+    val titleError: String? = null,
 
 )
+
+internal const val TITLE_REQUIRED = "Please enter a title."
+
+internal fun validateTitle(title: String): String? =
+    if (title.isBlank()) TITLE_REQUIRED else null
 
 internal const val OCCASION_NOT_FOUND = "This occasion no longer exists."
 internal const val LOAD_OCCASION_ERROR = "Couldn't load this occasion."

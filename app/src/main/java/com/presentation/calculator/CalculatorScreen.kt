@@ -269,7 +269,9 @@ private fun HeaderSection (
                 onAction(CalculatorAction.SetTitle(newTitle))
             },
             label = { Text(text = "Title") },
-            singleLine = true
+            singleLine = true,
+            isError = state.titleError != null,
+            supportingText = state.titleError?.let { error -> { Text(text = error) } }
         )
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
         DateSection(
