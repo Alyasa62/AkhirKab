@@ -107,7 +107,14 @@ class CalculatorViewModel(
                 endDateMillis = _uiState.value.toDateMillis,
                 emoji = _uiState.value.emoji
             )
-            repository.upsertOccasion(occasion)
+            try {
+                repository.upsertOccasion(occasion)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _event.send(CalculatorEvent.ShowToast(SAVE_ERROR))
+                return@launch
+            }
             _event.send(CalculatorEvent.ShowToast("Saved successfully!"))
             _event.send(CalculatorEvent.NavigateToDashboardScreen)
 
@@ -134,7 +141,14 @@ class CalculatorViewModel(
     private fun deleteOccasion() {
         viewModelScope.launch {
             if (occasionId == null) return@launch
-            repository.deleteOccasion(occasionId)
+            try {
+                repository.deleteOccasion(occasionId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _event.send(CalculatorEvent.ShowToast(DELETE_ERROR))
+                return@launch
+            }
             _event.send(CalculatorEvent.ShowToast("Deleted successfully!"))
             _event.send(CalculatorEvent.NavigateToDashboardScreen)
         }
